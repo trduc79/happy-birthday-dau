@@ -139,7 +139,7 @@ body[data-theme="school"] .headline { color: #f08a4b; text-shadow: 0 3px 0 #fff,
 body[data-theme="school"] .kicker { background: #4ea8de; box-shadow: 0 6px 0 rgba(78,168,222,.3); }
 
 /* ── Moments (polaroids) ───────────────────────────────────────── */
-.moment { display: flex; align-items: center; justify-content: center; gap: clamp(20px, 5vw, 70px); width: 100%; max-width: 1400px; height: 100%; }
+.moment { display: flex; align-items: center; justify-content: center; gap: clamp(20px, 5vw, 70px); width: 100%; max-width: 1640px; height: 100%; }
 .photos { position: relative; display: flex; align-items: center; justify-content: center; flex: 0 1 auto; }
 .polaroid { position: relative; background: var(--paper); padding: clamp(8px, 1.1vw, 14px) clamp(8px, 1.1vw, 14px) clamp(34px, 5vh, 56px);
   border-radius: 6px; box-shadow: var(--shadow); transform: rotate(var(--rot, 0deg)); cursor: pointer; transition: transform .4s var(--ease-bounce); }
@@ -156,14 +156,14 @@ body[data-theme="school"] .kicker { background: #4ea8de; box-shadow: 0 6px 0 rgb
 .scene.active .polaroid { animation: dropIn 1s var(--ease-bounce) both; animation-delay: var(--d, .2s); }
 @keyframes dropIn { from { opacity: 0; transform: translateY(-60px) rotate(calc(var(--rot) - 12deg)) scale(.85); } to { opacity: 1; transform: rotate(var(--rot)); } }
 
-.photos.pair .polaroid { --h: 52vh; --mw: 34vw; }
+.photos.pair .polaroid { --h: 52vh; --mw: 28vw; }
 .photos.pair .polaroid:nth-child(2) { margin-left: -6vw; margin-top: 10vh; z-index: 1; }
 .photos.collage .polaroid { --h: 46vh; --mw: 22vw; }
 .photos.collage .polaroid:nth-child(2) { margin-left: -4vw; margin-top: -6vh; z-index: 1; }
 .photos.collage .polaroid:nth-child(3) { margin-left: -4vw; margin-top: 8vh; z-index: 2; }
 .photos.single .polaroid { --h: 62vh; --mw: 52vw; }
 
-.caption-card { position: relative; flex: 0 1 min(540px, 36vw); background: rgba(255,255,255,.82); backdrop-filter: blur(6px); border-radius: 28px;
+.caption-card { position: relative; flex: 0 1 min(540px, 36vw); min-width: min(300px, 26vw); background: rgba(255,255,255,.82); backdrop-filter: blur(6px); border-radius: 28px;
   padding: clamp(18px, 2.4vw, 34px) clamp(20px, 2.6vw, 38px); box-shadow: var(--shadow); }
 .caption-card .chapter-tag { display: inline-block; font-weight: 700; font-size: clamp(12px, 1.3vw, 15px); letter-spacing: .12em; text-transform: uppercase;
   color: var(--mint-deep); margin-bottom: .4em; }
@@ -400,6 +400,7 @@ body[data-scene="slideshow"] .progress { opacity: .5; }
 /* recording mode: a clean picture, no controls */
 body.recording .topbar, body.recording .nav-btn, body.recording .progress, body.recording .auto-timer,
 body.recording .toast, body.recording .menu, body.recording #gift-auto, body.recording .cake-actions { display: none !important; }
+body.recording .hello .pill-btn, body.recording .end .actions, body.recording .ss-count { visibility: hidden !important; }
 body.recording, body.recording * { cursor: none !important; }
 
 /* ── Edit mode ─────────────────────────────────────────────────── */
