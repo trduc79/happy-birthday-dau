@@ -189,7 +189,7 @@
   }
   class FileTrack {
     constructor(id, file) { this.id = id; this.a = new Audio(file); this.a.loop = true; this.a.volume = 0; this.level = 1; }
-    start() { this.a.play().catch(() => {}); this.fadeTo(1, 1.2); }
+    start() { Player.attachMedia(this.a); this.a.play().catch(() => {}); this.fadeTo(1, 1.2); }
     fadeTo(v, sec) {
       clearInterval(this.ft); const from = this.a.volume, t0 = performance.now();
       this.ft = setInterval(() => {
@@ -223,6 +223,20 @@
     },
     setVolume(v) { this.volume = v; if (ctx) musicBus.gain.value = v; },
     duck(on) { this.ducked = on; if (this.current) this.current.duck(on ? 0.12 : 1); },
+    // For the video export: everything the site plays (music, effects, video sound) as one audio stream.
+    // Only this page's own sound is captured, never the computer's other audio.
+    recording: false,
+    captureStream() {
+      init(); this.recording = true;
+      const dest = ctx.createMediaStreamDestination(); master.connect(dest);
+      if (ctx.state === "suspended") ctx.resume();
+      return dest.stream;
+    },
+    attachMedia(el) { // route a <video>/<audio> element's sound through the site's mixer
+      if (!this.recording || !ctx || el.__routed) return;
+      el.__routed = true;
+      try { ctx.createMediaElementSource(el).connect(master); } catch (e) { console.warn("attachMedia", e); }
+    },
   };
 
   // ── Sound effects ──────────────────────────────────────────────────────

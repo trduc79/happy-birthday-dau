@@ -143,10 +143,10 @@ body[data-theme="school"] .kicker { background: #4ea8de; box-shadow: 0 6px 0 rgb
 .photos { position: relative; display: flex; align-items: center; justify-content: center; flex: 0 1 auto; }
 .polaroid { position: relative; background: var(--paper); padding: clamp(8px, 1.1vw, 14px) clamp(8px, 1.1vw, 14px) clamp(34px, 5vh, 56px);
   border-radius: 6px; box-shadow: var(--shadow); transform: rotate(var(--rot, 0deg)); cursor: pointer; transition: transform .4s var(--ease-bounce); }
-.polaroid .ph { height: var(--h, 60vh); aspect-ratio: var(--ar); max-width: var(--mw, 46vw); overflow: hidden; border-radius: 3px; background: #eee; }
+.polaroid .ph { width: min(var(--mw, 46vw), calc(var(--h, 60vh) * var(--arn, 1))); height: auto; aspect-ratio: var(--ar); overflow: hidden; border-radius: 3px; background: #eee; }
 .polaroid img, .polaroid video { width: 100%; height: 100%; object-fit: cover; display: block; }
 .scene.active .polaroid img { animation: kenburns 14s ease-in-out infinite alternate; }
-@keyframes kenburns { from { transform: scale(1.02) translate(0, 0); } to { transform: scale(1.12) translate(var(--kx, -2%), var(--ky, -2%)); } }
+@keyframes kenburns { from { transform: scale(1) translate(0, 0); } to { transform: scale(1.06) translate(calc(var(--kx, -2%) / 2), calc(var(--ky, -2%) / 2)); } }
 .polaroid::before { /* washi tape */ content: ""; position: absolute; top: -14px; left: 50%; width: 38%; height: 28px; transform: translateX(-50%) rotate(var(--tape, -3deg));
   background: repeating-linear-gradient(45deg, rgba(247,185,200,.85) 0 8px, rgba(255,228,236,.85) 8px 16px); box-shadow: 0 2px 4px rgba(0,0,0,.06); z-index: 2; }
 .polaroid:nth-child(2)::before { background: repeating-linear-gradient(-45deg, rgba(158,217,210,.85) 0 8px, rgba(212,241,236,.9) 8px 16px); }
@@ -422,10 +422,17 @@ body.editing .wave span { animation: none; }
   .photo-bubble .ring { width: min(34vh, 62vw); }
   .moment { flex-direction: column; gap: 3vh; }
   .photos.single .polaroid { --h: 46vh; --mw: 82vw; }
-  .photos.pair .polaroid { --h: 34vh; --mw: 52vw; }
-  .photos.pair .polaroid:nth-child(2) { margin-left: -14vw; margin-top: 8vh; }
-  .photos.collage .polaroid { --h: 28vh; --mw: 36vw; }
-  .photos.collage .polaroid:nth-child(n+2) { margin-left: -12vw; }
+  /* phones: pairs and collages always fit inside the screen width (16px = the white frame) */
+  .photos.pair .polaroid { --h: 34vh; --mw: calc(44vw - 16px); }
+  .photos.pair .polaroid:nth-child(2) { margin-left: -3vw; margin-top: 9vh; }
+  .photos.pair.stack { flex-direction: column; }            /* two landscape photos: one above the other */
+  .photos.pair.stack .polaroid { --h: 25vh; --mw: 74vw; }
+  .photos.pair.stack .polaroid:nth-child(1) { margin-right: 8vw; }
+  .photos.pair.stack .polaroid:nth-child(2) { margin: -3vh 0 0 8vw; }
+  .photos.collage { flex-wrap: wrap; max-width: 92vw; }      /* three photos: two on top, one below */
+  .photos.collage .polaroid { --h: 25vh; --mw: calc(44vw - 16px); }
+  .photos.collage .polaroid:nth-child(2) { margin: 3vh 0 0 -3vw; }
+  .photos.collage .polaroid:nth-child(3) { margin: -4vh 0 0 0; }
   .caption-card { flex: 0 0 auto; width: min(100%, 560px); text-align: center; }
   .video-frame video { height: 50vh; max-width: 84vw; }
   .num-grid { grid-template-columns: repeat(2, 1fr); }

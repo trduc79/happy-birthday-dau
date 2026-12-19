@@ -184,7 +184,7 @@
       : h("img", { src: item.src, alt: "", loading: "lazy", draggable: "false" });
     if (item.type === "video") media.muted = true;
     return h("div.polaroid", {
-      style: { "--ar": `${item.w} / ${item.h}`, "--rot": rot, "--d": (.2 + i * .25) + "s", "--tape": (r() * 8 - 4) + "deg",
+      style: { "--ar": `${item.w} / ${item.h}`, "--arn": (item.w / item.h).toFixed(4), "--rot": rot, "--d": (.2 + i * .25) + "s", "--tape": (r() * 8 - 4) + "deg",
         "--kx": (r() * 6 - 3) + "%", "--ky": (r() * 6 - 3) + "%" },
       onclick(e) { if (editing) return; const p = e.currentTarget; p.classList.remove("wiggle"); void p.offsetWidth; p.classList.add("wiggle"); FX.sparkleAt(p); SFX.sparkle(); },
     }, h("div.ph", {}, media));
@@ -239,7 +239,7 @@
           h("button.play-again", { text: "↻", "aria-label": "Play again", onclick: () => playVideo() }),
           h("div.footsteps", {}, Array.from({ length: 8 }, (_, k) => h("span", { text: "👣", style: { left: (k * 13) + "%", top: (k % 2 ? 0 : 14) + "px", "--i": k, transform: `rotate(${k % 2 ? 12 : -12}deg)` } }))));
         function playVideo() {
-          frame.classList.remove("ended"); video.currentTime = 0; video.muted = false;
+          frame.classList.remove("ended"); video.currentTime = 0; video.muted = false; Music.attachMedia(video);
           video.play().catch(() => { video.muted = true; video.play().catch(() => {}); });
           if (v.hasAudio) Music.duck(true);
         }
@@ -253,7 +253,7 @@
         const layout = m.layout || (items.length === 1 ? "single" : items.length === 2 ? "pair" : "collage");
         addScene({
           type: "moment", theme, music: ch.music, dur: 8 + (items.length - 1) * 2,
-          content: h("div.moment", {}, h(`div.photos.${layout}`, {}, items.map((it, k) => photoEl(it, k, ci * 31 + mi * 7 + k))), caption),
+          content: h("div.moment", {}, h(`div.photos.${layout}${layout === "pair" && items.every(it => it.w > it.h) ? ".stack" : ""}`, {}, items.map((it, k) => photoEl(it, k, ci * 31 + mi * 7 + k))), caption),
           enter(sc) { $$("video", sc.el).forEach(v => v.play().catch(() => {})); },
         });
       }
