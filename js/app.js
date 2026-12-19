@@ -92,6 +92,9 @@
   { // quick preview: index.html?pace=0.3 plays 3x faster; ?cakewait=10 waits 10 s at the cake
     const q = new URLSearchParams(location.search);
     if (q.has("pace")) AUTO.pace = Number(q.get("pace")) || AUTO.pace;
+    if (q.has("speed")) { AUTO.speed = Number(q.get("speed")) || AUTO.speed; AUTO.pace = 1 / AUTO.speed; }
+    if (q.has("slide")) AUTO.slideSeconds = Number(q.get("slide")) || AUTO.slideSeconds;
+    if (q.has("lang") && ["vi", "en"].includes(q.get("lang"))) lang = q.get("lang");
     if (q.has("cakewait")) AUTO.cakeWaitSeconds = AUTO.noMicWaitSeconds = Number(q.get("cakewait")) || AUTO.cakeWaitSeconds;
     if (q.has("pace")) AUTO.slideSeconds = Math.max(1.5, AUTO.slideSeconds * AUTO.pace);
   }
@@ -104,7 +107,12 @@
 
   // Ask for the microphone when auto play starts (a real tap), so the cake can listen later
   // without a permission box popping up in the middle of the party.
-  let micAllowed = null; // null = not asked yet, true / false
+  // Recording mode (used by scripts/export-video.mjs): index.html?record
+  //   no buttons on screen, gift opens by itself, no microphone, candles blown after "cakewait" seconds,
+  //   slideshow plays once and then sets window.__recordDone = true.
+  const RECORD = new URLSearchParams(location.search).has("record");
+  if (RECORD) { AUTO.noMicWaitSeconds = new URLSearchParams(location.search).has("cakewait") ? AUTO.noMicWaitSeconds : 6; document.body.classList.add("recording"); }
+  let micAllowed = RECORD ? false : null; // null = not asked yet, true / false
   function preflightMic() {
     if (micAllowed !== null) return;
     if (!navigator.mediaDevices?.getUserMedia) { micAllowed = false; return; }
@@ -523,6 +531,7 @@
       count.textContent = `${n + 1} / ${list.length}`;
       clearTimeout(timer);
       timer = setTimeout(() => {
+        if (n === list.length - 1 && RECORD) { window.__recordDone = true; return; }
         if (n === list.length - 1 && tv && AUTO.afterSlideshow === "restart") return go(0);
         show(n + 1);
       }, AUTO.slideSeconds * 1000);
@@ -674,7 +683,7 @@
       onclick: () => { lockedTrack = t.id; if (Music.muted) setMute(false); Music.play(t.id); buildMenu(); } })));
     menu.append(h("button", { text: "🔇 " + T("ui.musicOff"), class: Music.muted ? "on" : "", onclick: () => setMute(!Music.muted) }));
     menu.append(h("hr"));
-    menu.append(slider("⏱ " + T("ui.speed"), 0.5, 2, 0.1, AUTO.speed, v => "×" + v.toFixed(1), v => {
+    menu.append(slider("⏱ " + T("ui.speed"), 0.5, 3, 0.1, AUTO.speed, v => "×" + v.toFixed(1), v => {
       AUTO.speed = v; AUTO.pace = 1 / v; store.set("dau-auto-speed", v); scheduleTv(); // restart the current step's timer at the new speed
     }, [T("ui.slow"), T("ui.fast")]));
     menu.append(slider("🖼️ " + T("ui.slideSpeed"), 2, 10, 0.5, AUTO.slideSeconds, v => v + (lang === "vi" ? " giây" : " s"), v => {
@@ -817,5 +826,6 @@
   const startAt = parseInt(location.hash.slice(1), 10);
   if (startAt >= 0 && startAt < scenes.length) { giftOpen = true; gift.classList.add("opened"); gift.style.display = "none"; go(startAt); }
   if (new URLSearchParams(location.search).has("tv")) setTv(true);
+  window.__startRecording = () => { setTv(true); setTimeout(openGift, 2500); }; // called by the export script once recording runs
   window.__dau = { go, scenes, setLang, toggleEdit, setTv }; // handy for debugging
 })();
